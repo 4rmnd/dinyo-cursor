@@ -74,6 +74,8 @@ tauri.event.listen('settings', async (e) => {
   Object.assign(cfg, next);
   syncCursor();
   if (changed) await loadAnimation(cfg.animation);
+  lastSig = '';
+  wake();
 });
 
 // --- input dari hook mouse ---
@@ -92,6 +94,7 @@ tauri.event.listen('mouse', (e) => {
   // Gerak ATAU klik dianggap aktivitas: klik saat mouse diam memunculkan dino lagi.
   lastMove = performance.now();
   if (p.kind !== 'move' && def.trigger) player = fire(player);
+  wake();
   if (hud) {
     const l = Date.now() - p.t;
     latSum += l; latN++; latMax = Math.max(latMax, l);
@@ -99,19 +102,32 @@ tauri.event.listen('mouse', (e) => {
 });
 
 // --- loop gambar ---
+// Hemat sumber daya: loop berhenti total saat Jeda atau saat tampilan sudah diam (dino tak bergerak,
+// sudah memudar penuh, bukan animasi berulang); event mouse / pengaturan membangunkannya lagi.
+// Selain itu, gambar ulang hanya bila ada yang berubah (tanda `sig`).
 let last = performance.now();
 const t0 = last;
 let fpsCount = 0, fpsT = last, fps = 0;
-function frame(now) {
+let running = false;
+let lastSig = '';
+function wake() {
+  if (running) return;
+  running = true;
+  last = performance.now(); // jangan hitung waktu saat loop berhenti
   requestAnimationFrame(frame);
-  const dt = now - last;
+}
+function frame(now) {
+  const dt = Math.min(now - last, 100);
   last = now;
+  if (cfg.paused) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    lastSig = '';
+    running = false; // loop berhenti sepenuhnya
+    return;
+  }
   player = tick(player, dt);
   smooth.x += (target.x - smooth.x) * 0.35;
   smooth.y += (target.y - smooth.y) * 0.35;
-
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
-  if (cfg.paused) return;
 
   const sc = SIZES[cfg.size] * def.sc;
   const k = frameOf(player);
@@ -133,9 +149,22 @@ function frame(now) {
   const busy = def.trigger && player.playing;
   const fadeTarget = busy ? 1 : idleFade(now - lastMove, IDLE_FLOOR[cfg.idle_fade] ?? 1);
   fade += (fadeTarget - fade) * Math.min(1, dt / 150);
+  // Sudah diam? (kursor, selisih posisi, dan transparansi sudah sampai tujuan; tak ada animasi berulang)
+  const settled =
+    Math.abs(target.x - smooth.x) < 0.1 && Math.abs(target.y - smooth.y) < 0.1 &&
+    Math.abs(want.x - ofs.x) < 0.1 && Math.abs(want.y - ofs.y) < 0.1 &&
+    Math.abs(fadeTarget - fade) < 0.005 && now - lastMove >= 1500 &&
+    !def.loop && !player.playing;
+  if (settled) running = false; else requestAnimationFrame(frame);
+
   // Dino pindah sisi di tepi layar, tapi gambarnya TIDAK dicermin (keputusan Arm: mirror jelek).
   const footX = pos.x + def.pivx * sc;
   const footY = pos.y + def.pivy * sc;
+  const bubbleOn = def.bubble && player.playing;
+  const sig = `${cfg.animation}|${k}|${Math.round(pos.x * 2)}|${Math.round(pos.y * 2)}|${fade.toFixed(2)}|${cfg.size}|${bubbleOn}|${def.zzz ? Math.floor(now / 50) : 0}`;
+  if (sig === lastSig) return; // tidak ada yang berubah: lewati gambar ulang
+  lastSig = sig;
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
   // Transparansi hanya untuk dino (balon tetap jelas).
   ctx.globalAlpha = fade;
   drawShadow(ctx, footX, footY);
@@ -144,7 +173,7 @@ function frame(now) {
   ctx.globalAlpha = 1;
   // Posisi balon dirancang untuk skala 0.62; ikut diskalakan agar tetap dekat di ukuran lain.
   const bs = SIZES[cfg.size] / 0.62;
-  if (def.bubble && player.playing) drawBubble(ctx, footX + 28 * bs, footY - 140 * bs, k);
+  if (bubbleOn) drawBubble(ctx, footX + 28 * bs, footY - 140 * bs, k);
 
   if (hud) {
     fpsCount++;
@@ -152,4 +181,4 @@ function frame(now) {
     hud.textContent = `fps: ${fps}\nlatensi: rata-rata ${(latN ? latSum / latN : 0).toFixed(1)} ms, maks ${latMax} ms`;
   }
 }
-requestAnimationFrame(frame);
+wake();
