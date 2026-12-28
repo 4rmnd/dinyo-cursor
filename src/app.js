@@ -75,10 +75,11 @@ function frame(now) {
   const img = images[k];
   const box = { w: def.w * sc, h: def.h * sc };
   const pos = placeDino(smooth, { w: innerWidth, h: innerHeight }, box, { dx: 20, dy: 20 });
-  drawShadow(ctx, pos.x + (pos.flip ? box.w - def.pivx * sc : def.pivx * sc), pos.y + def.pivy * sc);
-  drawFrame(ctx, img, pos.x, pos.y, sc, pos.flip);
-  const footX = pos.x + (pos.flip ? box.w - def.pivx * sc : def.pivx * sc);
+  // Dino pindah sisi di tepi layar, tapi gambarnya TIDAK dicermin (keputusan Arm: mirror jelek).
+  const footX = pos.x + def.pivx * sc;
   const footY = pos.y + def.pivy * sc;
+  drawShadow(ctx, footX, footY);
+  drawFrame(ctx, img, pos.x, pos.y, sc, false);
   if (def.zzz) drawZzz(ctx, footX, footY, (now - t0) / 1000);
   if (def.bubble && player.playing) drawBubble(ctx, footX + 28, footY - 140, k);
   drawPointer(ctx, cfg.pointer, target.x, target.y);
