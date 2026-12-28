@@ -3,7 +3,7 @@ import { placeDino, createPlayer, tick, fire, frameOf } from './logic.js';
 import { drawFrame, drawShadow, drawZzz, drawPointer, drawBubble } from './draw.js';
 
 const SIZES = { small: 0.45, medium: 0.62, large: 0.85 };
-// Setelan sementara; Task 5 menggantinya dengan setelan tersimpan.
+// Nilai awal; diganti pengaturan tersimpan dari Rust (get_settings) dan event "settings".
 const cfg = { animation: 'idle', pointer: 'dot', size: 'medium', paused: false };
 
 const dpr = window.devicePixelRatio || 1;
@@ -32,11 +32,22 @@ async function loadAnimation(id) {
       return img.decode().then(() => img);
     })
   );
+  if (id !== cfg.animation) return; // pilihan berubah lagi saat memuat; abaikan hasil lama
   images = imgs;
   def = d;
   player = createPlayer(d);
 }
+const tauri = window.__TAURI__;
+Object.assign(cfg, await tauri.core.invoke('get_settings'));
 await loadAnimation(cfg.animation);
+
+// Pengaturan berubah (dari tray): ganti animasi hanya bila berbeda, sisanya langsung dipakai.
+tauri.event.listen('settings', async (e) => {
+  const next = e.payload;
+  const changed = next.animation !== cfg.animation;
+  Object.assign(cfg, next);
+  if (changed) await loadAnimation(cfg.animation);
+});
 
 // --- input dari hook mouse ---
 let target = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -45,7 +56,7 @@ const hud = new URLSearchParams(location.search).has('hud') ? document.getElemen
 if (hud) hud.hidden = false;
 let latSum = 0, latN = 0, latMax = 0;
 
-window.__TAURI__.event.listen('mouse', (e) => {
+tauri.event.listen('mouse', (e) => {
   const p = e.payload;
   target = { x: p.x / dpr, y: p.y / dpr }; // piksel fisik -> piksel CSS
   if (p.kind !== 'move' && def.trigger) player = fire(player);

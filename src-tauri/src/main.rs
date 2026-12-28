@@ -2,14 +2,32 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod hook;
+mod settings;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{Manager, PhysicalPosition, PhysicalSize};
+use settings::Settings;
+use std::sync::Mutex;
+use tauri::{Manager, PhysicalPosition, PhysicalSize, State};
+
+/// Pengaturan aktif, dipegang sebagai state Tauri (dibagi ke perintah dan tray).
+pub struct AppSettings(pub Mutex<Settings>);
+
+/// Dipanggil JS saat mulai untuk mengambil pengaturan tersimpan.
+#[tauri::command]
+fn get_settings(state: State<AppSettings>) -> Settings {
+    state.0.lock().unwrap().clone()
+}
 
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![get_settings])
         .setup(|app| {
+            // Muat pengaturan dari folder config aplikasi (rusak/hilang -> nilai awal).
+            let dir = app.path().app_config_dir()?;
+            let _ = std::fs::create_dir_all(&dir);
+            app.manage(AppSettings(Mutex::new(Settings::load(&dir.join("settings.json")))));
+
             let win = app.get_webview_window("main").unwrap();
 
             // Overlay menutupi monitor utama (monitor lain: Task berikutnya).

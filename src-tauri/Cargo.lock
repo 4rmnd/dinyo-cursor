@@ -534,6 +534,7 @@ name = "dinyo-cursor-spike"
 version = "0.0.1"
 dependencies = [
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "windows-sys 0.59.0",
