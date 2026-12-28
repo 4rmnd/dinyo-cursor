@@ -89,7 +89,8 @@ let latSum = 0, latN = 0, latMax = 0;
 tauri.event.listen('mouse', (e) => {
   const p = e.payload;
   target = { x: p.x / dpr, y: p.y / dpr }; // piksel fisik -> piksel CSS
-  if (p.kind === 'move') lastMove = performance.now();
+  // Gerak ATAU klik dianggap aktivitas: klik saat mouse diam memunculkan dino lagi.
+  lastMove = performance.now();
   if (p.kind !== 'move' && def.trigger) player = fire(player);
   if (hud) {
     const l = Date.now() - p.t;
@@ -128,7 +129,9 @@ function frame(now) {
     x: Math.max(0, Math.min(innerWidth - box.w, smooth.x + ofs.x)),
     y: Math.max(0, Math.min(innerHeight - box.h, smooth.y + ofs.y)),
   };
-  const fadeTarget = idleFade(now - lastMove, IDLE_FLOOR[cfg.idle_fade] ?? 1);
+  // Animasi klik yang sedang diputar tidak boleh memudar.
+  const busy = def.trigger && player.playing;
+  const fadeTarget = busy ? 1 : idleFade(now - lastMove, IDLE_FLOOR[cfg.idle_fade] ?? 1);
   fade += (fadeTarget - fade) * Math.min(1, dt / 150);
   // Dino pindah sisi di tepi layar, tapi gambarnya TIDAK dicermin (keputusan Arm: mirror jelek).
   const footX = pos.x + def.pivx * sc;
