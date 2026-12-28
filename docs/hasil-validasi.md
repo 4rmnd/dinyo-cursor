@@ -44,11 +44,12 @@ Catatan: GPU Process naik dari 45,9 MB (spike, lingkaran CSS) menjadi 134,7 MB k
 | Skala 100% / 150% | — | Belum diuji | — |
 | Layar kedua | — | **Belum diuji** (Arm hanya punya 1 monitor); overlay saat ini hanya monitor utama | — |
 | Instance tunggal, autostart | Lulus | Lulus | Uji Arm Task 7 |
-| Latensi hook→tampilan | maks ≤ 50 ms | 0,6 / 3 ms (rata-rata / maks), diukur pada spike; belum diukur ulang dengan renderer akhir (`?hud=1`) | Task 0 |
+| Latensi hook→tampilan | maks ≤ 50 ms | Renderer akhir (`--hud`): rata-rata 0,8–0,9 ms, **maks belum dilaporkan**. Spike: 0,6 / 3 ms | Task 0 + ukur Arm |
+| FPS gambar (HUD) | — | 25–165 fps: 165 saat bergerak (sesuai refresh layar), ~25 saat animasi 24 fps diam (gambar ulang hanya bila frame berubah) | Ukur Arm |
 
 ### Tes 1 jam (2026-12-28, Arm)
 
 Grup `dinyo-cursor-spike` (7 proses): **64,0 MB**, CPU 0,7%. Rincian: GPU Process 27,3 MB, `tauri.localhost` 21,4 MB, Manager 10,6 MB, Utility Network 2,7 MB, Utility Storage 0,9 MB, app 0,8 MB, Crashpad 0,3 MB.
 Catatan: angka ini jauh di bawah 199,2 MB pada 5 menit. Kemungkinan besar loop gambar sudah berhenti (tampilan diam) dan WebView2 melepas memori GPU; keadaan animasi dan aktivitas selama jam itu belum dicatat. Jadi 199,2 MB (animasi berulang aktif) tetap angka terburuk yang valid.
 
-Sisa sebelum repo dipublikasikan: ukur ulang latensi dengan renderer akhir (`?hud=1`) dan cek fokus saat mengetik pada versi akhir.
+Sisa sebelum repo dipublikasikan: angka latensi maksimum dengan renderer akhir dan cek fokus saat mengetik pada versi akhir.
