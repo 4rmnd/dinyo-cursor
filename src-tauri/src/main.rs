@@ -3,9 +3,8 @@
 
 mod hook;
 mod settings;
+mod tray;
 
-use tauri::menu::{Menu, MenuItem};
-use tauri::tray::TrayIconBuilder;
 use settings::Settings;
 use std::sync::Mutex;
 use tauri::{Manager, PhysicalPosition, PhysicalSize, State};
@@ -45,19 +44,8 @@ fn main() {
 
             hook::start(app.handle().clone(), ox, oy);
 
-            // Tray: satu-satunya cara keluar.
-            let quit = MenuItem::with_id(app, "quit", "Keluar", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&quit])?;
-            TrayIconBuilder::new()
-                .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("Dinyo Cursor")
-                .menu(&menu)
-                .on_menu_event(|app, ev| {
-                    if ev.id.as_ref() == "quit" {
-                        app.exit(0);
-                    }
-                })
-                .build(app)?;
+            // Tray: menu pengaturan + Keluar.
+            tray::build(app.handle())?;
             Ok(())
         })
         .run(tauri::generate_context!())
