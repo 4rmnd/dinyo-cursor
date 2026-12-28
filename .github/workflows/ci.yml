@@ -1,8 +1,7 @@
-name: spike-windows
+name: ci
 on:
   workflow_dispatch:
   push:
-    branches: [main]
 jobs:
   build:
     runs-on: windows-latest
@@ -12,9 +11,13 @@ jobs:
         with: { node-version: 22 }
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: "src-tauri" }
+      - name: Uji JS
+        run: node --test tests/
+      - name: Uji Rust
+        run: cargo test --manifest-path src-tauri/Cargo.toml
       - run: npm install
       - run: npx tauri build --no-bundle
       - uses: actions/upload-artifact@v4
         with:
-          name: dinyo-cursor-spike-exe
+          name: dinyo-cursor-exe
           path: src-tauri/target/release/dinyo-cursor-spike.exe
