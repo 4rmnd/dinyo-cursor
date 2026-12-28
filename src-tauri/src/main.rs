@@ -41,6 +41,10 @@ fn main() {
     }));
 
     tauri::Builder::default()
+        // Instance kedua langsung keluar (plugin ini harus didaftarkan PERTAMA).
+        .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
+        // Mulai bersama Windows: entri Run milik pengguna (HKCU), diatur dari menu tray.
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .invoke_handler(tauri::generate_handler![get_settings, set_cursor_image, restore_cursor])
         .setup(|app| {
             // Muat pengaturan dari folder config aplikasi (rusak/hilang -> nilai awal).
@@ -66,6 +70,16 @@ fn main() {
             win.set_ignore_cursor_events(true)?; // klik tembus ke aplikasi di bawah
 
             hook::start(app.handle().clone(), ox, oy);
+
+            // Samakan entri autostart Windows dengan setelan tersimpan.
+            {
+                use tauri_plugin_autostart::ManagerExt;
+                let al = app.autolaunch();
+                let want = app.state::<AppSettings>().0.lock().unwrap().autostart;
+                if want != al.is_enabled().unwrap_or(false) {
+                    let _ = if want { al.enable() } else { al.disable() };
+                }
+            }
 
             // Tray: menu pengaturan + Keluar.
             tray::build(app.handle())?;

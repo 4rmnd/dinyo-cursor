@@ -122,6 +122,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             }
             let _ = checks.paused.set_checked(s.paused);
             let _ = checks.autostart.set_checked(s.autostart);
+            if id == "autostart" {
+                use tauri_plugin_autostart::ManagerExt;
+                let al = app.autolaunch();
+                let _ = if s.autostart { al.enable() } else { al.disable() };
+            }
             let _ = app.emit("settings", s.clone());
         })
         .build(app)?;
