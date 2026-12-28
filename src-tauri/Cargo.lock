@@ -690,8 +690,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "dinyo-cursor-spike"
-version = "0.0.1"
+name = "dinyo-cursor"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",

@@ -6,4 +6,4 @@ Folder `src/assets/` (frame animasi dino dan `manifest.json`) adalah karakter da
 - Tidak boleh dipakai ulang sebagai karakter di produk lain, atau dipakai komersial, tanpa izin tertulis dari Arm.
 - Gambar dihasilkan dengan bantuan AI dari foto boneka Arm.
 
-Kode di luar `src/assets/` berlisensi MIT (lihat `LICENSE` setelah dibuat di Tugas 9).
+Kode di luar `src/assets/` berlisensi MIT (lihat `LICENSE`).
