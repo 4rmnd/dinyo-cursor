@@ -1,6 +1,6 @@
 # Lisensi aset
 
-Folder `src/assets/` (frame animasi dino dan `manifest.json`) adalah karakter dari boneka milik Arm.
+Folder `src/assets/` (frame animasi dino dan `manifest.json`), ikon aplikasi di `src-tauri/icons/`, dan gambar di `docs/images/` menampilkan karakter dari boneka milik Arm.
 
 - Boleh dipakai dan dibagikan **hanya sebagai bagian dari aplikasi Dinyo Cursor**.
 - Tidak boleh dipakai ulang sebagai karakter di produk lain, atau dipakai komersial, tanpa izin tertulis dari Arm.
