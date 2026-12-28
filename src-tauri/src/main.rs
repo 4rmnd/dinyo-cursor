@@ -13,6 +13,19 @@ use tauri::{Manager, PhysicalPosition, PhysicalSize, State};
 /// Pengaturan aktif, dipegang sebagai state Tauri (dibagi ke perintah dan tray).
 pub struct AppSettings(pub Mutex<Settings>);
 
+/// JS mengirim gambar pointer (PNG 64x64) + titik tunjuk; dipasang sebagai kursor sistem.
+#[tauri::command]
+fn set_cursor_image(app: tauri::AppHandle, png: Vec<u8>, hot_x: u16, hot_y: u16) -> Result<(), String> {
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    cursor::apply(&png, hot_x, hot_y, &dir.join("cursor.cur")).map_err(|e| e.to_string())
+}
+
+/// JS meminta kursor Windows asli kembali (pointer "none" atau Jeda).
+#[tauri::command]
+fn restore_cursor() {
+    cursor::restore();
+}
+
 /// Dipanggil JS saat mulai untuk mengambil pengaturan tersimpan.
 #[tauri::command]
 fn get_settings(state: State<AppSettings>) -> Settings {
@@ -28,16 +41,14 @@ fn main() {
     }));
 
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_settings])
+        .invoke_handler(tauri::generate_handler![get_settings, set_cursor_image, restore_cursor])
         .setup(|app| {
             // Muat pengaturan dari folder config aplikasi (rusak/hilang -> nilai awal).
             let dir = app.path().app_config_dir()?;
             let _ = std::fs::create_dir_all(&dir);
-            // Pulihkan dulu kursor asli (kalau sesi sebelumnya mati paksa), lalu terapkan setelan.
+            // Pulihkan dulu kursor asli (kalau sesi sebelumnya mati paksa); JS memasang pointer lagi.
             cursor::restore();
-            let loaded = Settings::load(&dir.join("settings.json"));
-            cursor::sync(&loaded);
-            app.manage(AppSettings(Mutex::new(loaded)));
+            app.manage(AppSettings(Mutex::new(Settings::load(&dir.join("settings.json")))));
 
             let win = app.get_webview_window("main").unwrap();
 

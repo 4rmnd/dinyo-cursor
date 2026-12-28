@@ -15,7 +15,7 @@ const ANIM_LABELS: [(&str, &str); 7] = [
     ("volume", "Senang + DINYO! (klik)"),
 ];
 const POINTER_LABELS: [(&str, &str); 7] = [
-    ("none", "Tanpa pointer"),
+    ("none", "Kursor Windows asli"),
     ("dot", "Titik hitam"),
     ("arrow", "Panah stiker"),
     ("fin", "Sirip dino"),
@@ -32,7 +32,6 @@ struct Checks {
     // (kelompok, id, item); kelompok: "anim" | "ptr" | "size" | "opa" | "place"
     radios: Vec<(&'static str, &'static str, CheckMenuItem<tauri::Wry>)>,
     paused: CheckMenuItem<tauri::Wry>,
-    hide_cursor: CheckMenuItem<tauri::Wry>,
     fade_idle: CheckMenuItem<tauri::Wry>,
     autostart: CheckMenuItem<tauri::Wry>,
 }
@@ -73,7 +72,6 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let checks = Checks {
         radios,
         paused: CheckMenuItem::with_id(app, "paused", "Jeda", true, s.paused, None::<&str>)?,
-        hide_cursor: CheckMenuItem::with_id(app, "hide_cursor", "Ganti kursor Windows", true, s.hide_cursor, None::<&str>)?,
         fade_idle: CheckMenuItem::with_id(app, "fade_idle", "Memudar saat mouse diam", true, s.fade_idle, None::<&str>)?,
         autostart: CheckMenuItem::with_id(app, "autostart", "Mulai bersama Windows", true, s.autostart, None::<&str>)?,
     };
@@ -87,7 +85,6 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             &submenu(app, "Ukuran", "size", &checks)?,
             &submenu(app, "Transparansi", "opa", &checks)?,
             &submenu(app, "Posisi dino", "place", &checks)?,
-            &checks.hide_cursor,
             &checks.fade_idle,
             &checks.paused,
             &checks.autostart,
@@ -122,9 +119,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
                 let _ = item.set_checked(on);
             }
             let _ = checks.paused.set_checked(s.paused);
-            let _ = checks.hide_cursor.set_checked(s.hide_cursor);
             let _ = checks.fade_idle.set_checked(s.fade_idle);
-            crate::cursor::sync(&s);
             let _ = checks.autostart.set_checked(s.autostart);
             let _ = app.emit("settings", s.clone());
         })
@@ -141,7 +136,6 @@ fn apply(s: &mut Settings, id: &str) {
         Some(("opa", v)) => s.opacity = v.into(),
         Some(("place", v)) => s.place = v.into(),
         _ if id == "paused" => s.paused = !s.paused,
-        _ if id == "hide_cursor" => s.hide_cursor = !s.hide_cursor,
         _ if id == "fade_idle" => s.fade_idle = !s.fade_idle,
         _ if id == "autostart" => s.autostart = !s.autostart,
         _ => {}

@@ -15,7 +15,6 @@ pub struct Settings {
     pub size: String,
     pub opacity: String,
     pub place: String,
-    pub hide_cursor: bool,
     pub fade_idle: bool,
     pub paused: bool,
     pub autostart: bool,
@@ -25,11 +24,10 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             animation: "idle".into(),
-            pointer: "arrow".into(), // menggantikan kursor Windows asli (hide_cursor)
+            pointer: "arrow".into(), // menggantikan kursor Windows asli
             size: "medium".into(),
             opacity: "full".into(),
             place: "below".into(),
-            hide_cursor: true,
             fade_idle: true,
             paused: false,
             autostart: false,
@@ -57,7 +55,6 @@ impl Settings {
             size: pick(&v, "size", &SIZES, &d.size),
             opacity: pick(&v, "opacity", &OPACITIES, &d.opacity),
             place: pick(&v, "place", &PLACES, &d.place),
-            hide_cursor: v.get("hide_cursor").and_then(|x| x.as_bool()).unwrap_or(d.hide_cursor),
             fade_idle: v.get("fade_idle").and_then(|x| x.as_bool()).unwrap_or(d.fade_idle),
             paused: v.get("paused").and_then(|x| x.as_bool()).unwrap_or(d.paused),
             autostart: v.get("autostart").and_then(|x| x.as_bool()).unwrap_or(d.autostart),
@@ -102,14 +99,14 @@ mod tests {
         assert_eq!(s.size, "large");
         assert!(s.paused);
         assert!(!s.autostart);
-        assert!(s.hide_cursor && s.fade_idle); // bidang yang hilang -> nilai awal
+        assert!(s.fade_idle); // bidang yang hilang -> nilai awal
         assert_eq!(s.place, "below");
     }
 
     #[test]
     fn simpan_lalu_muat_sama() {
         let p = tmp("roundtrip.json");
-        let s = Settings { animation: "sleep".into(), pointer: "heart".into(), size: "small".into(), opacity: "low".into(), place: "above".into(), hide_cursor: false, fade_idle: false, paused: true, autostart: true };
+        let s = Settings { animation: "sleep".into(), pointer: "heart".into(), size: "small".into(), opacity: "low".into(), place: "above".into(), fade_idle: false, paused: true, autostart: true };
         s.save(&p).unwrap();
         assert_eq!(Settings::load(&p), s);
     }
