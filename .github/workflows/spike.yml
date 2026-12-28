@@ -1,0 +1,20 @@
+name: spike-windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "src-tauri" }
+      - run: npm install
+      - run: npx tauri build --no-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dinyo-cursor-spike-exe
+          path: src-tauri/target/release/dinyo-cursor-spike.exe
