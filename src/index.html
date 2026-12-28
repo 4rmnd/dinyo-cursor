@@ -2,34 +2,12 @@
 <html><head><meta charset="utf-8">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:transparent;font:13px/1.4 system-ui,sans-serif}
-  #dino{position:fixed;left:0;top:0;width:56px;height:56px;border-radius:50%;
-    background:#8faa8c;border:4px solid #fff;box-shadow:0 2px 6px #0006;will-change:transform;
-    transform:translate(-100px,-100px)}
-  #dino::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:22px;border-radius:50%;background:#f5ecd2}
-  #dino.hit{background:#f2b8c6}
+  #c{position:fixed;left:0;top:0;width:100vw;height:100vh}
   #hud{position:fixed;left:12px;top:12px;padding:8px 10px;border-radius:8px;background:#000a;color:#fff;white-space:pre}
+  #hud[hidden]{display:none}
 </style></head>
 <body>
-<div id="dino"></div>
-<div id="hud">menunggu event mouse…</div>
-<script>
-const dino=document.getElementById('dino'), hud=document.getElementById('hud');
-const dpr=window.devicePixelRatio||1;
-let n=0, clicks=0, lat=[], maxLat=0, last=0, moveCnt=0, lastTick=performance.now(), rate=0;
-let tx=0,ty=0,cx=0,cy=0;
-window.__TAURI__.event.listen('mouse', e=>{
-  const p=e.payload; const l=Date.now()-p.t; lat.push(l); if(lat.length>200)lat.shift(); if(l>maxLat)maxLat=l;
-  tx=p.x/dpr; ty=p.y/dpr; n++;
-  if(p.kind==='move') moveCnt++;
-  else { clicks++; last=p.kind; dino.classList.add('hit'); setTimeout(()=>dino.classList.remove('hit'),150); }
-});
-function frame(now){
-  cx+= (tx-cx)*0.5; cy+=(ty-cy)*0.5;
-  dino.style.transform=`translate(${cx+20}px,${cy+20}px)`;
-  if(now-lastTick>=1000){ rate=moveCnt; moveCnt=0; lastTick=now; }
-  const avg=lat.length?(lat.reduce((a,b)=>a+b,0)/lat.length):0;
-  hud.textContent=`SPIKE dino-cursor\ndpr: ${dpr}  layar: ${innerWidth}x${innerHeight} css\nevent gerak/detik: ${rate}\nklik terbaca: ${clicks} (terakhir: ${last||'-'})\nlatensi hook→tampilan: rata-rata ${avg.toFixed(1)} ms, maks ${maxLat} ms\nTray (pojok kanan bawah) → Keluar`;
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-</script></body></html>
+<canvas id="c"></canvas>
+<div id="hud" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>

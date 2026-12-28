@@ -1,0 +1,92 @@
+// Loop gambar: menerima event "mouse" dari Rust, menggerakkan dino, menggambar ke kanvas.
+import { placeDino, createPlayer, tick, fire, frameOf } from './logic.js';
+import { drawFrame, drawShadow, drawZzz, drawPointer, drawBubble } from './draw.js';
+
+const SIZES = { small: 0.45, medium: 0.62, large: 0.85 };
+// Setelan sementara; Task 5 menggantinya dengan setelan tersimpan.
+const cfg = { animation: 'idle', pointer: 'dot', size: 'medium', paused: false };
+
+const dpr = window.devicePixelRatio || 1;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+function resize() {
+  canvas.width = Math.round(innerWidth * dpr);
+  canvas.height = Math.round(innerHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize();
+addEventListener('resize', resize);
+
+const manifest = await (await fetch('assets/manifest.json')).json();
+
+// Hanya frame animasi terpilih yang dimuat (hemat RAM); animasi lain dimuat saat dipilih.
+let images = [];
+let def = manifest[cfg.animation];
+let player = createPlayer(def);
+async function loadAnimation(id) {
+  const d = manifest[id];
+  const imgs = await Promise.all(
+    Array.from({ length: d.frames }, (_, i) => {
+      const img = new Image();
+      img.src = `assets/${d.dir}/${String(i + 1).padStart(3, '0')}.webp`;
+      return img.decode().then(() => img);
+    })
+  );
+  images = imgs;
+  def = d;
+  player = createPlayer(d);
+}
+await loadAnimation(cfg.animation);
+
+// --- input dari hook mouse ---
+let target = { x: innerWidth / 2, y: innerHeight / 2 };
+let smooth = { ...target };
+const hud = new URLSearchParams(location.search).has('hud') ? document.getElementById('hud') : null;
+if (hud) hud.hidden = false;
+let latSum = 0, latN = 0, latMax = 0;
+
+window.__TAURI__.event.listen('mouse', (e) => {
+  const p = e.payload;
+  target = { x: p.x / dpr, y: p.y / dpr }; // piksel fisik -> piksel CSS
+  if (p.kind !== 'move' && def.trigger) player = fire(player);
+  if (hud) {
+    const l = Date.now() - p.t;
+    latSum += l; latN++; latMax = Math.max(latMax, l);
+  }
+});
+
+// --- loop gambar ---
+let last = performance.now();
+const t0 = last;
+let fpsCount = 0, fpsT = last, fps = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = now - last;
+  last = now;
+  player = tick(player, dt);
+  smooth.x += (target.x - smooth.x) * 0.35;
+  smooth.y += (target.y - smooth.y) * 0.35;
+
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (cfg.paused) return;
+
+  const sc = SIZES[cfg.size] * def.sc;
+  const k = frameOf(player);
+  const img = images[k];
+  const box = { w: def.w * sc, h: def.h * sc };
+  const pos = placeDino(smooth, { w: innerWidth, h: innerHeight }, box, { dx: 20, dy: 20 });
+  drawShadow(ctx, pos.x + (pos.flip ? box.w - def.pivx * sc : def.pivx * sc), pos.y + def.pivy * sc);
+  drawFrame(ctx, img, pos.x, pos.y, sc, pos.flip);
+  const footX = pos.x + (pos.flip ? box.w - def.pivx * sc : def.pivx * sc);
+  const footY = pos.y + def.pivy * sc;
+  if (def.zzz) drawZzz(ctx, footX, footY, (now - t0) / 1000);
+  if (def.bubble && player.playing) drawBubble(ctx, footX + 28, footY - 140, k);
+  drawPointer(ctx, cfg.pointer, target.x, target.y);
+
+  if (hud) {
+    fpsCount++;
+    if (now - fpsT >= 1000) { fps = fpsCount; fpsCount = 0; fpsT = now; }
+    hud.textContent = `fps: ${fps}\nlatensi: rata-rata ${(latN ? latSum / latN : 0).toFixed(1)} ms, maks ${latMax} ms`;
+  }
+}
+requestAnimationFrame(frame);
