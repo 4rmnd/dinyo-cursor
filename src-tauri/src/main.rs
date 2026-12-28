@@ -1,6 +1,7 @@
 // Dinyo Cursor: perakitan saja (jendela, thread, tray). Logika ada di modul lain.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cursor;
 mod hook;
 mod settings;
 mod tray;
@@ -19,13 +20,24 @@ fn get_settings(state: State<AppSettings>) -> Settings {
 }
 
 fn main() {
+    // Kalau app panik, kursor asli tetap dipulihkan.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        cursor::restore();
+        default_hook(info);
+    }));
+
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![get_settings])
         .setup(|app| {
             // Muat pengaturan dari folder config aplikasi (rusak/hilang -> nilai awal).
             let dir = app.path().app_config_dir()?;
             let _ = std::fs::create_dir_all(&dir);
-            app.manage(AppSettings(Mutex::new(Settings::load(&dir.join("settings.json")))));
+            // Pulihkan dulu kursor asli (kalau sesi sebelumnya mati paksa), lalu terapkan setelan.
+            cursor::restore();
+            let loaded = Settings::load(&dir.join("settings.json"));
+            cursor::sync(&loaded);
+            app.manage(AppSettings(Mutex::new(loaded)));
 
             let win = app.get_webview_window("main").unwrap();
 
@@ -48,6 +60,12 @@ fn main() {
             tray::build(app.handle())?;
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("gagal menjalankan aplikasi");
+        .build(tauri::generate_context!())
+        .expect("gagal membangun aplikasi")
+        .run(|_app, event| {
+            // Keluar normal: kembalikan kursor Windows asli.
+            if let tauri::RunEvent::Exit = event {
+                cursor::restore();
+            }
+        });
 }

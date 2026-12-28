@@ -61,3 +61,8 @@ export function frameOf(p) {
   if (!p.playing) return 0;
   return Math.min(Math.floor((p.t * p.fps) / 1000), p.frames - 1);
 }
+
+/** Pengali transparansi dino menurut lama mouse diam: setelah 1,5 dtk memudar agar teks di bawahnya terbaca. */
+export function idleFade(idleMs) {
+  return idleMs < 1500 ? 1 : 0.25;
+}

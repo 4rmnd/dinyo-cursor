@@ -1,11 +1,11 @@
 // Loop gambar: menerima event "mouse" dari Rust, menggerakkan dino, menggambar ke kanvas.
-import { placeDino, createPlayer, tick, fire, frameOf } from './logic.js';
+import { placeDino, createPlayer, tick, fire, frameOf, idleFade } from './logic.js';
 import { drawFrame, drawShadow, drawZzz, drawPointer, drawBubble } from './draw.js';
 
 const SIZES = { small: 0.45, medium: 0.62, large: 0.85 };
 const OPACITY = { full: 1, medium: 0.6, low: 0.35 };
 // Nilai awal; diganti pengaturan tersimpan dari Rust (get_settings) dan event "settings".
-const cfg = { animation: 'idle', pointer: 'none', size: 'medium', opacity: 'full', paused: false };
+const cfg = { animation: 'idle', pointer: 'none', size: 'medium', opacity: 'full', place: 'below', fade_idle: true, paused: false };
 
 const dpr = window.devicePixelRatio || 1;
 const canvas = document.getElementById('c');
@@ -53,6 +53,8 @@ tauri.event.listen('settings', async (e) => {
 // --- input dari hook mouse ---
 let target = { x: innerWidth / 2, y: innerHeight / 2 };
 let smooth = { ...target };
+let lastMove = performance.now();
+let fade = 1; // pengali transparansi saat ini (dihaluskan menuju idleFade)
 const hud = new URLSearchParams(location.search).has('hud') ? document.getElementById('hud') : null;
 if (hud) hud.hidden = false;
 let latSum = 0, latN = 0, latMax = 0;
@@ -60,6 +62,7 @@ let latSum = 0, latN = 0, latMax = 0;
 tauri.event.listen('mouse', (e) => {
   const p = e.payload;
   target = { x: p.x / dpr, y: p.y / dpr }; // piksel fisik -> piksel CSS
+  if (p.kind === 'move') lastMove = performance.now();
   if (p.kind !== 'move' && def.trigger) player = fire(player);
   if (hud) {
     const l = Date.now() - p.t;
@@ -86,12 +89,16 @@ function frame(now) {
   const k = frameOf(player);
   const img = images[k];
   const box = { w: def.w * sc, h: def.h * sc };
-  const pos = placeDino(smooth, { w: innerWidth, h: innerHeight }, box, { dx: 20, dy: 20 });
+  // "above": dino di atas kursor sehingga teks di bawah kursor bebas; "below": di kanan-bawah.
+  const dy = cfg.place === 'above' ? -(box.h + 20) : 20;
+  const pos = placeDino(smooth, { w: innerWidth, h: innerHeight }, box, { dx: 20, dy });
+  const fadeTarget = cfg.fade_idle ? idleFade(now - lastMove) : 1;
+  fade += (fadeTarget - fade) * Math.min(1, dt / 150);
   // Dino pindah sisi di tepi layar, tapi gambarnya TIDAK dicermin (keputusan Arm: mirror jelek).
   const footX = pos.x + def.pivx * sc;
   const footY = pos.y + def.pivy * sc;
   // Transparansi hanya untuk dino (supaya teks di bawahnya tetap terbaca); balon dan pointer tetap jelas.
-  ctx.globalAlpha = OPACITY[cfg.opacity] ?? 1;
+  ctx.globalAlpha = (OPACITY[cfg.opacity] ?? 1) * fade;
   drawShadow(ctx, footX, footY);
   drawFrame(ctx, img, pos.x, pos.y, sc, false);
   if (def.zzz) drawZzz(ctx, footX, footY, (now - t0) / 1000);

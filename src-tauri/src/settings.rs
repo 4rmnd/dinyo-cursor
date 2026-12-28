@@ -5,6 +5,7 @@ use std::path::Path;
 pub const ANIMATIONS: [&str; 7] = ["idle", "walk", "sleep", "roll", "shake", "click", "volume"];
 pub const POINTERS: [&str; 7] = ["none", "dot", "arrow", "fin", "crest", "heart", "star"];
 pub const SIZES: [&str; 3] = ["small", "medium", "large"];
+pub const PLACES: [&str; 2] = ["below", "above"];
 pub const OPACITIES: [&str; 3] = ["full", "medium", "low"];
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -13,6 +14,9 @@ pub struct Settings {
     pub pointer: String,
     pub size: String,
     pub opacity: String,
+    pub place: String,
+    pub hide_cursor: bool,
+    pub fade_idle: bool,
     pub paused: bool,
     pub autostart: bool,
 }
@@ -21,9 +25,12 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             animation: "idle".into(),
-            pointer: "none".into(), // kursor Windows asli sudah terlihat; pointer buatan bikin tampak dobel
+            pointer: "arrow".into(), // menggantikan kursor Windows asli (hide_cursor)
             size: "medium".into(),
             opacity: "full".into(),
+            place: "below".into(),
+            hide_cursor: true,
+            fade_idle: true,
             paused: false,
             autostart: false,
         }
@@ -49,6 +56,9 @@ impl Settings {
             pointer: pick(&v, "pointer", &POINTERS, &d.pointer),
             size: pick(&v, "size", &SIZES, &d.size),
             opacity: pick(&v, "opacity", &OPACITIES, &d.opacity),
+            place: pick(&v, "place", &PLACES, &d.place),
+            hide_cursor: v.get("hide_cursor").and_then(|x| x.as_bool()).unwrap_or(d.hide_cursor),
+            fade_idle: v.get("fade_idle").and_then(|x| x.as_bool()).unwrap_or(d.fade_idle),
             paused: v.get("paused").and_then(|x| x.as_bool()).unwrap_or(d.paused),
             autostart: v.get("autostart").and_then(|x| x.as_bool()).unwrap_or(d.autostart),
         }
@@ -92,12 +102,14 @@ mod tests {
         assert_eq!(s.size, "large");
         assert!(s.paused);
         assert!(!s.autostart);
+        assert!(s.hide_cursor && s.fade_idle); // bidang yang hilang -> nilai awal
+        assert_eq!(s.place, "below");
     }
 
     #[test]
     fn simpan_lalu_muat_sama() {
         let p = tmp("roundtrip.json");
-        let s = Settings { animation: "sleep".into(), pointer: "heart".into(), size: "small".into(), opacity: "low".into(), paused: true, autostart: true };
+        let s = Settings { animation: "sleep".into(), pointer: "heart".into(), size: "small".into(), opacity: "low".into(), place: "above".into(), hide_cursor: false, fade_idle: false, paused: true, autostart: true };
         s.save(&p).unwrap();
         assert_eq!(Settings::load(&p), s);
     }

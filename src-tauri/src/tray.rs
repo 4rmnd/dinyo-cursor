@@ -24,13 +24,16 @@ const POINTER_LABELS: [(&str, &str); 7] = [
     ("star", "Bintang"),
 ];
 const OPACITY_LABELS: [(&str, &str); 3] = [("full", "Penuh"), ("medium", "Sedang (60%)"), ("low", "Tipis (35%)")];
+const PLACE_LABELS: [(&str, &str); 2] = [("below", "Kanan-bawah kursor"), ("above", "Kanan-atas kursor")];
 const SIZE_LABELS: [(&str, &str); 3] = [("small", "Kecil"), ("medium", "Sedang"), ("large", "Besar")];
 
 /// Item bercentang yang disimpan agar centangnya bisa diperbarui setelah klik.
 struct Checks {
-    // (kelompok, id, item); kelompok: "anim" | "ptr" | "size" | "opa"
+    // (kelompok, id, item); kelompok: "anim" | "ptr" | "size" | "opa" | "place"
     radios: Vec<(&'static str, &'static str, CheckMenuItem<tauri::Wry>)>,
     paused: CheckMenuItem<tauri::Wry>,
+    hide_cursor: CheckMenuItem<tauri::Wry>,
+    fade_idle: CheckMenuItem<tauri::Wry>,
     autostart: CheckMenuItem<tauri::Wry>,
 }
 
@@ -66,9 +69,12 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     radio_group(app, "ptr", &POINTER_LABELS, &s.pointer, &mut radios)?;
     radio_group(app, "size", &SIZE_LABELS, &s.size, &mut radios)?;
     radio_group(app, "opa", &OPACITY_LABELS, &s.opacity, &mut radios)?;
+    radio_group(app, "place", &PLACE_LABELS, &s.place, &mut radios)?;
     let checks = Checks {
         radios,
         paused: CheckMenuItem::with_id(app, "paused", "Jeda", true, s.paused, None::<&str>)?,
+        hide_cursor: CheckMenuItem::with_id(app, "hide_cursor", "Ganti kursor Windows", true, s.hide_cursor, None::<&str>)?,
+        fade_idle: CheckMenuItem::with_id(app, "fade_idle", "Memudar saat mouse diam", true, s.fade_idle, None::<&str>)?,
         autostart: CheckMenuItem::with_id(app, "autostart", "Mulai bersama Windows", true, s.autostart, None::<&str>)?,
     };
 
@@ -80,6 +86,9 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             &submenu(app, "Pointer", "ptr", &checks)?,
             &submenu(app, "Ukuran", "size", &checks)?,
             &submenu(app, "Transparansi", "opa", &checks)?,
+            &submenu(app, "Posisi dino", "place", &checks)?,
+            &checks.hide_cursor,
+            &checks.fade_idle,
             &checks.paused,
             &checks.autostart,
             &quit,
@@ -107,11 +116,15 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
                     "anim" => *rid == s.animation,
                     "ptr" => *rid == s.pointer,
                     "opa" => *rid == s.opacity,
+                    "place" => *rid == s.place,
                     _ => *rid == s.size,
                 };
                 let _ = item.set_checked(on);
             }
             let _ = checks.paused.set_checked(s.paused);
+            let _ = checks.hide_cursor.set_checked(s.hide_cursor);
+            let _ = checks.fade_idle.set_checked(s.fade_idle);
+            crate::cursor::sync(&s);
             let _ = checks.autostart.set_checked(s.autostart);
             let _ = app.emit("settings", s.clone());
         })
@@ -126,7 +139,10 @@ fn apply(s: &mut Settings, id: &str) {
         Some(("ptr", v)) => s.pointer = v.into(),
         Some(("size", v)) => s.size = v.into(),
         Some(("opa", v)) => s.opacity = v.into(),
+        Some(("place", v)) => s.place = v.into(),
         _ if id == "paused" => s.paused = !s.paused,
+        _ if id == "hide_cursor" => s.hide_cursor = !s.hide_cursor,
+        _ if id == "fade_idle" => s.fade_idle = !s.fade_idle,
         _ if id == "autostart" => s.autostart = !s.autostart,
         _ => {}
     }
