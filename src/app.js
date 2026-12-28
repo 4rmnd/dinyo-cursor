@@ -45,7 +45,7 @@ await loadAnimation(cfg.animation);
 
 // --- kursor sistem: pointer digambar jadi PNG lalu dipasang Rust sebagai kursor Windows ---
 // Titik tunjuk (px, ruang 32x32) tiap pointer: ujung panah di kiri-atas; titik di tengah.
-const HOTSPOT = { dot: [16, 16], arrow: [4, 3] };
+const HOTSPOT = { dot: [16, 16], arrow: [4, 3], green: [4, 3], classic: [4, 3] };
 let cursorKey = null;
 async function syncCursor() {
   const id = cfg.paused ? 'none' : cfg.pointer;

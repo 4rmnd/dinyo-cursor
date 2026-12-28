@@ -3,7 +3,7 @@
 Dino lucu dari boneka milik Arm yang menempel di kursor Windows kamu. Gratis, tanpa telemetri, tanpa jaringan.
 
 - Pilih **satu** animasi dari menu tray (diam bernapas, jalan, tidur, guling, panik goyang, gepeng saat klik, senang + "DINYO!" saat klik).
-- Kursor Windows diganti pointer panah stiker atau titik hitam (atau kembalikan yang asli).
+- Kursor Windows diganti pointer panah stiker, panah hijau dino, panah klasik, atau titik hitam (atau kembalikan yang asli).
 - Dino memudar saat mouse diam supaya teks di bawahnya tetap terbaca; klik membangunkannya lagi.
 - Ukuran kecil/sedang/besar, posisi kanan-bawah atau kanan-atas kursor, Jeda, dan opsi mulai bersama Windows.
 - Pilihan tersimpan otomatis.

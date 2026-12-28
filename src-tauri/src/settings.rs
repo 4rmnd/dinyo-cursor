@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 pub const ANIMATIONS: [&str; 7] = ["idle", "walk", "sleep", "roll", "shake", "click", "volume"];
-pub const POINTERS: [&str; 3] = ["none", "dot", "arrow"];
+pub const POINTERS: [&str; 5] = ["none", "dot", "arrow", "green", "classic"];
 pub const SIZES: [&str; 3] = ["small", "medium", "large"];
 pub const PLACES: [&str; 2] = ["below", "above"];
 pub const IDLE_FADES: [&str; 4] = ["off", "light", "medium", "strong"];

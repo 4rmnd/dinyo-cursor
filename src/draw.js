@@ -44,7 +44,7 @@ export function drawZzz(ctx, x, y, q) {
 const BR = '#5b4030';
 const W = '#fff';
 
-/** Gambar pointer (dipakai jadi kursor sistem). id: dot|arrow. */
+/** Gambar pointer (dipakai jadi kursor sistem). id: dot|arrow|green|classic. */
 export function drawPointer(ctx, id, X, Y) {
   const x = ctx;
   x.save();
@@ -59,9 +59,17 @@ export function drawPointer(ctx, id, X, Y) {
   if (id === 'dot') {
     x.beginPath(); x.arc(0, 0, 4, 0, 7); x.fillStyle = '#111'; x.fill();
     x.lineWidth = 2; x.strokeStyle = W; x.stroke();
-  } else if (id === 'arrow') {
+  } else if (id === 'arrow' || id === 'green') {
+    // Panah stiker: kuning; varian hijau memakai warna kulit dino.
     x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 21); x.lineTo(5.5, 16); x.lineTo(9.5, 25);
-    x.lineTo(13, 23.5); x.lineTo(9, 14.5); x.lineTo(16, 14.5); x.closePath(); outline('#f4c542', 2);
+    x.lineTo(13, 23.5); x.lineTo(9, 14.5); x.lineTo(16, 14.5); x.closePath();
+    outline(id === 'green' ? '#8faa8c' : '#f4c542', 2);
+  } else if (id === 'classic') {
+    // Panah klasik: hitam berbingkai putih, bentuk ramping seperti kursor Windows.
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 18); x.lineTo(4.5, 14); x.lineTo(7.5, 21);
+    x.lineTo(10.5, 19.6); x.lineTo(7.5, 12.8); x.lineTo(13, 12.8); x.closePath();
+    x.strokeStyle = W; x.lineWidth = 3; x.stroke();
+    x.fillStyle = '#111'; x.fill();
   }
   x.restore();
 }

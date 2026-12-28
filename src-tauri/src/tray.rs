@@ -14,10 +14,12 @@ const ANIM_LABELS: [(&str, &str); 7] = [
     ("click", "Gepeng (klik)"),
     ("volume", "Senang + DINYO! (klik)"),
 ];
-const POINTER_LABELS: [(&str, &str); 3] = [
+const POINTER_LABELS: [(&str, &str); 5] = [
     ("none", "Kursor Windows asli"),
     ("dot", "Titik hitam"),
     ("arrow", "Panah stiker"),
+    ("green", "Panah hijau dino"),
+    ("classic", "Panah klasik hitam"),
 ];
 const IDLE_FADE_LABELS: [(&str, &str); 4] = [
     ("off", "Tidak memudar"),
