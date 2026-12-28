@@ -92,3 +92,13 @@ test('flag trigger, bubble, zzz', () => {
   assert.equal(manifest.volume.bubble, true);
   assert.equal(manifest.sleep.zzz, true);
 });
+
+// --- memudar saat mouse diam ---
+import { idleFade } from '../src/logic.js';
+test('idleFade: penuh saat baru bergerak, pudar setelah diam', () => {
+  assert.equal(idleFade(0), 1);
+  assert.equal(idleFade(1400), 1);
+  assert.equal(idleFade(1600), 0.25);
+  assert.equal(idleFade(1600, 0.1), 0.1);
+  assert.equal(idleFade(1600, 1), 1); // "tidak memudar"
+});

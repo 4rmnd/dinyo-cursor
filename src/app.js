@@ -3,9 +3,10 @@ import { placeDino, createPlayer, tick, fire, frameOf, idleFade } from './logic.
 import { drawFrame, drawShadow, drawZzz, drawPointer, drawBubble } from './draw.js';
 
 const SIZES = { small: 0.45, medium: 0.62, large: 0.85 };
-const OPACITY = { full: 1, medium: 0.6, low: 0.35 };
+// Transparansi dino saat mouse diam (1 = tidak memudar), dipilih di tray.
+const IDLE_FLOOR = { off: 1, light: 0.6, medium: 0.3, strong: 0.1 };
 // Nilai awal; diganti pengaturan tersimpan dari Rust (get_settings) dan event "settings".
-const cfg = { animation: 'idle', pointer: 'none', size: 'medium', opacity: 'full', place: 'below', fade_idle: true, paused: false };
+const cfg = { animation: 'idle', pointer: 'none', size: 'medium', place: 'below', idle_fade: 'medium', paused: false };
 
 const dpr = window.devicePixelRatio || 1;
 const canvas = document.getElementById('c');
@@ -117,13 +118,13 @@ function frame(now) {
   // "above": dino di atas kursor sehingga teks di bawah kursor bebas; "below": di kanan-bawah.
   const dy = cfg.place === 'above' ? -(box.h + 20) : 20;
   const pos = placeDino(smooth, { w: innerWidth, h: innerHeight }, box, { dx: 20, dy });
-  const fadeTarget = cfg.fade_idle ? idleFade(now - lastMove) : 1;
+  const fadeTarget = idleFade(now - lastMove, IDLE_FLOOR[cfg.idle_fade] ?? 1);
   fade += (fadeTarget - fade) * Math.min(1, dt / 150);
   // Dino pindah sisi di tepi layar, tapi gambarnya TIDAK dicermin (keputusan Arm: mirror jelek).
   const footX = pos.x + def.pivx * sc;
   const footY = pos.y + def.pivy * sc;
-  // Transparansi hanya untuk dino (supaya teks di bawahnya tetap terbaca); balon dan pointer tetap jelas.
-  ctx.globalAlpha = (OPACITY[cfg.opacity] ?? 1) * fade;
+  // Transparansi hanya untuk dino (balon tetap jelas).
+  ctx.globalAlpha = fade;
   drawShadow(ctx, footX, footY);
   drawFrame(ctx, img, pos.x, pos.y, sc, false);
   if (def.zzz) drawZzz(ctx, footX, footY, (now - t0) / 1000);

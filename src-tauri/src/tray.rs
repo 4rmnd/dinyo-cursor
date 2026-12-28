@@ -23,16 +23,20 @@ const POINTER_LABELS: [(&str, &str); 7] = [
     ("heart", "Hati"),
     ("star", "Bintang"),
 ];
-const OPACITY_LABELS: [(&str, &str); 3] = [("full", "Penuh"), ("medium", "Sedang (60%)"), ("low", "Tipis (35%)")];
+const IDLE_FADE_LABELS: [(&str, &str); 4] = [
+    ("off", "Tidak memudar"),
+    ("light", "Sedikit (60% terlihat)"),
+    ("medium", "Sedang (30% terlihat)"),
+    ("strong", "Hampir hilang (10% terlihat)"),
+];
 const PLACE_LABELS: [(&str, &str); 2] = [("below", "Kanan-bawah kursor"), ("above", "Kanan-atas kursor")];
 const SIZE_LABELS: [(&str, &str); 3] = [("small", "Kecil"), ("medium", "Sedang"), ("large", "Besar")];
 
 /// Item bercentang yang disimpan agar centangnya bisa diperbarui setelah klik.
 struct Checks {
-    // (kelompok, id, item); kelompok: "anim" | "ptr" | "size" | "opa" | "place"
+    // (kelompok, id, item); kelompok: "anim" | "ptr" | "size" | "idle" | "place"
     radios: Vec<(&'static str, &'static str, CheckMenuItem<tauri::Wry>)>,
     paused: CheckMenuItem<tauri::Wry>,
-    fade_idle: CheckMenuItem<tauri::Wry>,
     autostart: CheckMenuItem<tauri::Wry>,
 }
 
@@ -67,12 +71,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     radio_group(app, "anim", &ANIM_LABELS, &s.animation, &mut radios)?;
     radio_group(app, "ptr", &POINTER_LABELS, &s.pointer, &mut radios)?;
     radio_group(app, "size", &SIZE_LABELS, &s.size, &mut radios)?;
-    radio_group(app, "opa", &OPACITY_LABELS, &s.opacity, &mut radios)?;
+    radio_group(app, "idle", &IDLE_FADE_LABELS, &s.idle_fade, &mut radios)?;
     radio_group(app, "place", &PLACE_LABELS, &s.place, &mut radios)?;
     let checks = Checks {
         radios,
         paused: CheckMenuItem::with_id(app, "paused", "Jeda", true, s.paused, None::<&str>)?,
-        fade_idle: CheckMenuItem::with_id(app, "fade_idle", "Memudar saat mouse diam", true, s.fade_idle, None::<&str>)?,
         autostart: CheckMenuItem::with_id(app, "autostart", "Mulai bersama Windows", true, s.autostart, None::<&str>)?,
     };
 
@@ -83,9 +86,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             &submenu(app, "Animasi", "anim", &checks)?,
             &submenu(app, "Pointer", "ptr", &checks)?,
             &submenu(app, "Ukuran", "size", &checks)?,
-            &submenu(app, "Transparansi", "opa", &checks)?,
             &submenu(app, "Posisi dino", "place", &checks)?,
-            &checks.fade_idle,
+            &submenu(app, "Memudar saat mouse diam", "idle", &checks)?,
             &checks.paused,
             &checks.autostart,
             &quit,
@@ -112,14 +114,13 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
                 let on = match *group {
                     "anim" => *rid == s.animation,
                     "ptr" => *rid == s.pointer,
-                    "opa" => *rid == s.opacity,
+                    "idle" => *rid == s.idle_fade,
                     "place" => *rid == s.place,
                     _ => *rid == s.size,
                 };
                 let _ = item.set_checked(on);
             }
             let _ = checks.paused.set_checked(s.paused);
-            let _ = checks.fade_idle.set_checked(s.fade_idle);
             let _ = checks.autostart.set_checked(s.autostart);
             let _ = app.emit("settings", s.clone());
         })
@@ -133,10 +134,9 @@ fn apply(s: &mut Settings, id: &str) {
         Some(("anim", v)) => s.animation = v.into(),
         Some(("ptr", v)) => s.pointer = v.into(),
         Some(("size", v)) => s.size = v.into(),
-        Some(("opa", v)) => s.opacity = v.into(),
+        Some(("idle", v)) => s.idle_fade = v.into(),
         Some(("place", v)) => s.place = v.into(),
         _ if id == "paused" => s.paused = !s.paused,
-        _ if id == "fade_idle" => s.fade_idle = !s.fade_idle,
         _ if id == "autostart" => s.autostart = !s.autostart,
         _ => {}
     }
@@ -152,8 +152,8 @@ mod tests {
         apply(&mut s, "anim:sleep");
         apply(&mut s, "ptr:star");
         apply(&mut s, "size:large");
-        apply(&mut s, "opa:low");
-        assert_eq!(s.opacity, "low");
+        apply(&mut s, "idle:strong");
+        assert_eq!(s.idle_fade, "strong");
         apply(&mut s, "paused");
         apply(&mut s, "autostart");
         apply(&mut s, "tidak-dikenal");
