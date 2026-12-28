@@ -44,7 +44,7 @@ export function drawZzz(ctx, x, y, q) {
 const BR = '#5b4030';
 const W = '#fff';
 
-/** Pointer kecil di posisi kursor. id: dot|arrow|fin|crest|heart|star. */
+/** Gambar pointer (dipakai jadi kursor sistem). id: dot|arrow. */
 export function drawPointer(ctx, id, X, Y) {
   const x = ctx;
   x.save();
@@ -62,31 +62,6 @@ export function drawPointer(ctx, id, X, Y) {
   } else if (id === 'arrow') {
     x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 21); x.lineTo(5.5, 16); x.lineTo(9.5, 25);
     x.lineTo(13, 23.5); x.lineTo(9, 14.5); x.lineTo(16, 14.5); x.closePath(); outline('#f4c542', 2);
-  } else if (id === 'fin') {
-    x.rotate(-0.55);
-    x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(7, 6, 10, 16, 6, 24);
-    x.bezierCurveTo(3, 28, -5, 28, -7, 23); x.bezierCurveTo(-10, 15, -6, 6, 0, 0);
-    x.closePath(); outline('#a9ab94', 2);
-    x.beginPath(); x.moveTo(-1, 9); x.bezierCurveTo(2, 13, 2, 18, 0, 22);
-    x.strokeStyle = 'rgba(91,64,48,.35)'; x.lineWidth = 1.5; x.stroke();
-  } else if (id === 'crest') {
-    x.beginPath(); x.moveTo(0, 0); x.lineTo(7, 11); x.lineTo(13, 5); x.lineTo(14, 18);
-    x.lineTo(7, 24); x.lineTo(-7, 24); x.lineTo(-14, 18); x.lineTo(-13, 5); x.lineTo(-7, 11);
-    x.closePath(); outline('#f4c542', 2);
-  } else if (id === 'heart') {
-    x.translate(0, -2);
-    x.beginPath(); x.moveTo(0, 9); x.bezierCurveTo(-14, -1, -8, -12, 0, -5);
-    x.bezierCurveTo(8, -12, 14, -1, 0, 9); x.closePath(); outline('#f58fa8', 2);
-  } else if (id === 'star') {
-    x.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 ? 5.2 : 12, a = -Math.PI / 2 + i * Math.PI / 5;
-      x.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    x.closePath(); outline('#f4c542', 2);
-  }
-  if (id === 'heart' || id === 'star') {
-    x.beginPath(); x.arc(0, 0, 1.6, 0, 7); x.fillStyle = BR; x.fill();
   }
   x.restore();
 }

@@ -14,14 +14,10 @@ const ANIM_LABELS: [(&str, &str); 7] = [
     ("click", "Gepeng (klik)"),
     ("volume", "Senang + DINYO! (klik)"),
 ];
-const POINTER_LABELS: [(&str, &str); 7] = [
+const POINTER_LABELS: [(&str, &str); 3] = [
     ("none", "Kursor Windows asli"),
     ("dot", "Titik hitam"),
     ("arrow", "Panah stiker"),
-    ("fin", "Sirip dino"),
-    ("crest", "Jambul kuning"),
-    ("heart", "Hati"),
-    ("star", "Bintang"),
 ];
 const IDLE_FADE_LABELS: [(&str, &str); 4] = [
     ("off", "Tidak memudar"),
@@ -155,14 +151,14 @@ mod tests {
     fn klik_menu_mengubah_setelan() {
         let mut s = Settings::default();
         apply(&mut s, "anim:sleep");
-        apply(&mut s, "ptr:star");
+        apply(&mut s, "ptr:dot");
         apply(&mut s, "size:large");
         apply(&mut s, "idle:strong");
         assert_eq!(s.idle_fade, "strong");
         apply(&mut s, "paused");
         apply(&mut s, "autostart");
         apply(&mut s, "tidak-dikenal");
-        assert_eq!((s.animation.as_str(), s.pointer.as_str(), s.size.as_str()), ("sleep", "star", "large"));
+        assert_eq!((s.animation.as_str(), s.pointer.as_str(), s.size.as_str()), ("sleep", "dot", "large"));
         assert!(s.paused && s.autostart);
         apply(&mut s, "paused");
         assert!(!s.paused);

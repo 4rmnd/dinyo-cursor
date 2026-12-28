@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 pub const ANIMATIONS: [&str; 7] = ["idle", "walk", "sleep", "roll", "shake", "click", "volume"];
-pub const POINTERS: [&str; 7] = ["none", "dot", "arrow", "fin", "crest", "heart", "star"];
+pub const POINTERS: [&str; 3] = ["none", "dot", "arrow"];
 pub const SIZES: [&str; 3] = ["small", "medium", "large"];
 pub const PLACES: [&str; 2] = ["below", "above"];
 pub const IDLE_FADES: [&str; 4] = ["off", "light", "medium", "strong"];
@@ -89,10 +89,10 @@ mod tests {
     #[test]
     fn id_tak_dikenal_diganti_default_per_bidang() {
         let p = tmp("asing.json");
-        std::fs::write(&p, r#"{"animation":"zzz","pointer":"star","size":"large","paused":true}"#).unwrap();
+        std::fs::write(&p, r#"{"animation":"zzz","pointer":"dot","size":"large","paused":true}"#).unwrap();
         let s = Settings::load(&p);
         assert_eq!(s.animation, "idle");
-        assert_eq!(s.pointer, "star");
+        assert_eq!(s.pointer, "dot");
         assert_eq!(s.size, "large");
         assert!(s.paused);
         assert!(!s.autostart);
@@ -103,7 +103,7 @@ mod tests {
     #[test]
     fn simpan_lalu_muat_sama() {
         let p = tmp("roundtrip.json");
-        let s = Settings { animation: "sleep".into(), pointer: "heart".into(), size: "small".into(), place: "above".into(), idle_fade: "strong".into(), paused: true, autostart: true };
+        let s = Settings { animation: "sleep".into(), pointer: "dot".into(), size: "small".into(), place: "above".into(), idle_fade: "strong".into(), paused: true, autostart: true };
         s.save(&p).unwrap();
         assert_eq!(Settings::load(&p), s);
     }

@@ -44,8 +44,8 @@ Object.assign(cfg, await tauri.core.invoke('get_settings'));
 await loadAnimation(cfg.animation);
 
 // --- kursor sistem: pointer digambar jadi PNG lalu dipasang Rust sebagai kursor Windows ---
-// Titik tunjuk (px, ruang 32x32) tiap pointer: ujung panah di kiri-atas; hati/bintang/titik di tengah.
-const HOTSPOT = { dot: [16, 16], arrow: [4, 3], fin: [12, 3], crest: [16, 3], heart: [16, 16], star: [16, 16] };
+// Titik tunjuk (px, ruang 32x32) tiap pointer: ujung panah di kiri-atas; titik di tengah.
+const HOTSPOT = { dot: [16, 16], arrow: [4, 3] };
 let cursorKey = null;
 async function syncCursor() {
   const id = cfg.paused ? 'none' : cfg.pointer;
