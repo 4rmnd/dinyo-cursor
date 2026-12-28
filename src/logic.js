@@ -66,3 +66,8 @@ export function frameOf(p) {
 export function idleFade(idleMs, floor = 0.25) {
   return idleMs < 1500 ? 1 : floor;
 }
+
+/** Mendekatkan `cur` ke `target` secara halus, tak bergantung fps: tauMs = konstanta waktu (kecil = cepat). */
+export function approach(cur, target, dtMs, tauMs) {
+  return cur + (target - cur) * (1 - Math.exp(-dtMs / tauMs));
+}

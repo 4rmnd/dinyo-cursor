@@ -1,5 +1,5 @@
 // Loop gambar: menerima event "mouse" dari Rust, menggerakkan dino, menggambar ke kanvas.
-import { placeDino, createPlayer, tick, fire, frameOf, idleFade } from './logic.js';
+import { placeDino, createPlayer, tick, fire, frameOf, idleFade, approach } from './logic.js';
 import { drawFrame, drawShadow, drawZzz, drawPointer, drawBubble } from './draw.js';
 
 const SIZES = { small: 0.45, medium: 0.62, large: 0.85 };
@@ -80,6 +80,7 @@ tauri.event.listen('settings', async (e) => {
 let target = { x: innerWidth / 2, y: innerHeight / 2 };
 let smooth = { ...target };
 let lastMove = performance.now();
+let ofs = null; // selisih posisi dino terhadap kursor (dihaluskan agar pindah sisi di tepi layar meluncur, tidak melompat)
 let fade = 1; // pengali transparansi saat ini (dihaluskan menuju idleFade)
 const hud = new URLSearchParams(location.search).has('hud') ? document.getElementById('hud') : null;
 if (hud) hud.hidden = false;
@@ -117,7 +118,16 @@ function frame(now) {
   const box = { w: def.w * sc, h: def.h * sc };
   // "above": dino di atas kursor sehingga teks di bawah kursor bebas; "below": di kanan-bawah.
   const dy = cfg.place === 'above' ? -(box.h + 20) : 20;
-  const pos = placeDino(smooth, { w: innerWidth, h: innerHeight }, box, { dx: 20, dy });
+  const goal = placeDino(smooth, { w: innerWidth, h: innerHeight }, box, { dx: 20, dy });
+  const want = { x: goal.x - smooth.x, y: goal.y - smooth.y };
+  if (!ofs) ofs = want;
+  // Hanya selisihnya yang dihaluskan: saat mengikuti kursor tidak ada tambahan lag, saat pindah sisi meluncur ~150 ms.
+  ofs.x = approach(ofs.x, want.x, dt, 70);
+  ofs.y = approach(ofs.y, want.y, dt, 70);
+  const pos = {
+    x: Math.max(0, Math.min(innerWidth - box.w, smooth.x + ofs.x)),
+    y: Math.max(0, Math.min(innerHeight - box.h, smooth.y + ofs.y)),
+  };
   const fadeTarget = idleFade(now - lastMove, IDLE_FLOOR[cfg.idle_fade] ?? 1);
   fade += (fadeTarget - fade) * Math.min(1, dt / 150);
   // Dino pindah sisi di tepi layar, tapi gambarnya TIDAK dicermin (keputusan Arm: mirror jelek).

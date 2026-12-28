@@ -102,3 +102,15 @@ test('idleFade: penuh saat baru bergerak, pudar setelah diam', () => {
   assert.equal(idleFade(1600, 0.1), 0.1);
   assert.equal(idleFade(1600, 1), 1); // "tidak memudar"
 });
+
+// --- gerak halus saat dino pindah sisi ---
+import { approach } from '../src/logic.js';
+test('approach: mendekat bertahap, tidak melompat, tidak melewati target', () => {
+  const a = approach(0, 100, 16, 100);
+  assert.ok(a > 0 && a < 100);
+  assert.ok(approach(0, 100, 10000, 100) > 99.9);
+  assert.equal(approach(50, 50, 16, 100), 50);
+  // dua langkah 8 ms ~ satu langkah 16 ms (tak bergantung fps)
+  const two = approach(approach(0, 100, 8, 100), 100, 8, 100);
+  assert.ok(Math.abs(two - a) < 1e-9);
+});
