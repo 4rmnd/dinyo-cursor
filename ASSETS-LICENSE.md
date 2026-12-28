@@ -7,3 +7,5 @@ Folder `src/assets/` (frame animasi dino dan `manifest.json`), ikon aplikasi di 
 - Gambar dihasilkan dengan bantuan AI dari foto boneka Arm.
 
 Kode di luar `src/assets/` berlisensi MIT (lihat `LICENSE`).
+
+*English version: [ASSETS-LICENSE.en.md](ASSETS-LICENSE.en.md).*

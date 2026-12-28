@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <a href="README.en.md">English</a> · <b>Bahasa Indonesia</b>
+</p>
+
+<p align="center">
   <a href="https://github.com/4rmnd/dinyo-cursor/releases/latest"><img alt="Rilis terbaru" src="https://img.shields.io/github/v/release/4rmnd/dinyo-cursor?label=rilis&color=8faa8c"></a>
   <a href="https://github.com/4rmnd/dinyo-cursor/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/4rmnd/dinyo-cursor/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-5b4030">
