@@ -84,7 +84,9 @@ let smooth = { ...target };
 let lastMove = performance.now();
 let ofs = null; // selisih posisi dino terhadap kursor (dihaluskan agar pindah sisi di tepi layar meluncur, tidak melompat)
 let fade = 1; // pengali transparansi saat ini (dihaluskan menuju idleFade)
-const hud = new URLSearchParams(location.search).has('hud') ? document.getElementById('hud') : null;
+// HUD: jalankan exe dengan --hud (atau buka halaman dengan ?hud=1).
+const hudOn = new URLSearchParams(location.search).has('hud') || (await tauri.core.invoke('hud_enabled'));
+const hud = hudOn ? document.getElementById('hud') : null;
 if (hud) hud.hidden = false;
 let latSum = 0, latN = 0, latMax = 0;
 

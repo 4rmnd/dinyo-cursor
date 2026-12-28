@@ -26,6 +26,12 @@ fn restore_cursor() {
     cursor::restore();
 }
 
+/// Mode HUD (fps dan latensi): jalankan `dinyo-cursor.exe --hud`.
+#[tauri::command]
+fn hud_enabled() -> bool {
+    std::env::args().any(|a| a == "--hud")
+}
+
 /// Dipanggil JS saat mulai untuk mengambil pengaturan tersimpan.
 #[tauri::command]
 fn get_settings(state: State<AppSettings>) -> Settings {
@@ -45,7 +51,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
         // Mulai bersama Windows: entri Run milik pengguna (HKCU), diatur dari menu tray.
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
-        .invoke_handler(tauri::generate_handler![get_settings, set_cursor_image, restore_cursor])
+        .invoke_handler(tauri::generate_handler![get_settings, set_cursor_image, restore_cursor, hud_enabled])
         .setup(|app| {
             // Muat pengaturan dari folder config aplikasi (rusak/hilang -> nilai awal).
             let dir = app.path().app_config_dir()?;
