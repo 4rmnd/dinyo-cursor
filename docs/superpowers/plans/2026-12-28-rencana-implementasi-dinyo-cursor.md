@@ -2,6 +2,8 @@
 
 > **Untuk pelaksana:** WAJIB pakai superpowers:subagent-driven-development atau superpowers:executing-plans. Langkah memakai kotak centang (`- [ ]`).
 
+**Mulai dari Task 0 di `docs/prd-dinyo-cursor.md` (verifikasi toolchain, spike lokal, aset).** Baca juga `CLAUDE.md`.
+
 **Tujuan:** Mengubah spike (lingkaran placeholder) menjadi aplikasi tray Windows: dino animasi terpilih menempel di kursor.
 
 **Arsitektur:** Rust (Tauri v2) memegang jendela overlay, hook mouse, tray, pengaturan, dan autostart. HTML/JS memegang gambar dan animasi. Logika murni (penempatan, penjadwalan frame, pengaturan) dipisah ke modul tanpa Tauri supaya bisa diuji otomatis.
@@ -10,7 +12,7 @@
 
 **Spec:** `docs/prd-dinyo-cursor.md` (v1.1, disetujui)
 
-**Catatan lingkungan:** Rust Windows TIDAK bisa dikompilasi di sandbox. Verifikasi Rust = push lalu tunggu CI (`gh run watch`/polling API). Uji JS jalan lokal dengan `node --test`. Pengujian "rasa" (mulus, tembus klik) hanya bisa dilakukan Arm di PC-nya.
+**Catatan lingkungan:** Eksekusi di Claude Code di PC Arm (Windows 11, 125%, satu monitor). Bila Rust terpasang lokal, verifikasi Rust = `cargo test` dan `npx tauri dev`; bila tidak, push lalu tunggu CI. Uji JS dengan `node --test`. Pengujian "rasa" (mulus, tembus klik) hanya bisa dilakukan Arm.
 
 ## Global Constraints
 
@@ -24,7 +26,7 @@
 - Tanpa telemetri, tanpa jaringan.
 - Kode Rust kecil dan berkomentar (Arm belajar Rust dari sini).
 - Judul dokumen rencana tidak boleh memuat kata "PRD".
-- Repo harus privat sebelum aset dino diunggah (Arm yang mengubahnya; sesi ini tidak bisa).
+- Repo tetap privat sampai validasi selesai (sudah privat).
 
 ## Review Focus
 
@@ -46,7 +48,7 @@
 | `src/app.js` | Loop gambar kanvas, menerima event `mouse` dan `settings`. |
 | `src/draw.js` | Menggambar sprite, bayangan, pointer, balon "DINYO!". |
 | `src/index.html` | Kanvas transparan + memuat skrip. |
-| `src/assets/` | `manifest.json` dan `frames/<anim>/NNN.webp`. |
+| `src/assets/` | `manifest.json` dan `frames/<anim>/NNN.webp` (sudah ada). |
 | `tests/logic.test.js` | Uji `logic.js` dengan `node --test`. |
 | `.github/workflows/ci.yml` | Uji JS + `cargo test` + build exe (menggantikan `spike.yml`). |
 
@@ -85,27 +87,25 @@
 - [ ] **Step 4:** Jalankan `node --test tests/` → LULUS.
 - [ ] **Step 5:** Commit `feat: logika penempatan dan pemutar frame`.
 
-### Task 3: Impor aset dino
+### Task 3: Verifikasi aset dino (impor sudah dilakukan)
 
 **Files:**
-- Create: `src/assets/manifest.json`, `src/assets/frames/*/*.webp`, `ASSETS-LICENSE.md`
-- Source: `/home/claude/dino/manifest.json` dan `/home/claude/dino/frames/<anim>/` di sandbox (idle, walk, sleep, scroll→`roll`, shake, click, volume).
+- Sudah ada: `src/assets/manifest.json`, `src/assets/frames/<id>/NNN.webp`, `ASSETS-LICENSE.md`
+- Test: `tests/logic.test.js` (tambah)
 
 **Interfaces:**
-- Produces: `manifest.json` berbentuk `{ "<id>": { "frames": number, "fps": number, "trigger": boolean, "loop": boolean, "gapMs": number, "sc": number, "bubble": boolean, "dir": "frames/<id>" } }` untuk ketujuh ID. `volume` punya `bubble:true`; `click` dan `volume` punya `trigger:true`; `sleep` dan `walk` memakai `sc` dari manifest lama.
+- Produces: `manifest.json` berbentuk `{ "<id>": { "dir": "frames/<id>", "frames": number, "fps": number, "loop": boolean, "trigger": boolean, "gapMs": number, "sc": number, "pivx": number, "pivy": number, "w": number, "h": number, "bubble"?: true, "zzz"?: true } }` untuk `idle, walk, sleep, roll, shake, click, volume`. `pivx/pivy` = titik kaki (piksel) tempat sprite ditempel; `sc` = skala relatif per animasi (dikalikan skala ukuran: small 0.45, medium 0.62, large 0.85). Frame dinamai `001.webp`, `002.webp`, ... (mulai 1).
 
-- [ ] **Step 1:** Verifikasi sumber ada: `ls /home/claude/dino/frames` menampilkan tujuh folder (atau `scroll` untuk `roll`). Jika hilang, STOP dan lapor ke Arm (jangan membuat ulang).
-- [ ] **Step 2:** Salin frame dan tulis `manifest.json` sesuai bentuk di atas (ganti nama `scroll`→`roll`). Periksa ukuran total ≤ 8 MB (`du -sh src/assets`).
-- [ ] **Step 3:** Tulis `ASSETS-LICENSE.md`: aset dino milik Arm, hanya untuk aplikasi ini; karakter tidak untuk dipakai ulang secara komersial; dihasilkan dengan bantuan AI.
-- [ ] **Step 4:** Tulis tes sederhana di `tests/logic.test.js`: tiap ID di manifest punya `frames` = jumlah berkas webp di foldernya. Jalankan → LULUS.
-- [ ] **Step 5:** Pastikan Arm sudah mengubah repo ke privat SEBELUM push. Commit `feat: aset animasi dino`.
+- [ ] **Step 1: Tes gagal/lulus.** Di `tests/logic.test.js` tulis: tiap ID di manifest punya `frames` = jumlah berkas `.webp` di `src/assets/<dir>`; ketujuh ID ada; `click` dan `volume` `trigger=true`; `volume.bubble=true`; `sleep.zzz=true`. Jalankan `node --test tests/` → harus LULUS (aset sudah ada). Jika gagal, perbaiki manifest, bukan tesnya.
+- [ ] **Step 2:** Pastikan `du -sh src/assets` ≤ 8 MB.
+- [ ] **Step 3:** Commit `test: verifikasi aset dan manifest`.
 
 ### Task 4: Renderer — dino menggantikan lingkaran
 
 **Files:**
 - Create: `src/draw.js`, `src/app.js`
 - Modify: `src/index.html` (satu `<canvas>` transparan penuh layar + `<script type="module" src="app.js">`)
-- Referensi port: `/home/claude/dino/picker.js` (gambar bayangan, titik pointer, balon "DINYO!" — jalur tunggal, font `700 14px system-ui`, tinggi 26, radius 9).
+- Referensi port: `docs/reference/picker.js` (gambar bayangan, titik pointer, balon "DINYO!" — jalur tunggal, font `700 14px system-ui`, tinggi 26, radius 9).
 
 **Interfaces:**
 - Consumes: `placeDino`, `createPlayer`, `tick`, `fire`, `frameOf` (Task 2); `manifest.json` (Task 3); event Tauri `"mouse"` (Task 1).

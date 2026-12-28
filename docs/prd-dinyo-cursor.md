@@ -5,6 +5,19 @@ created: 2026-12-28
 status: approved
 ---
 
+## Task 0: Verifikasi Wajib (BLOCKING — kerjakan sebelum task lain manapun)
+
+**Yang harus dicek**
+1. Toolchain lokal: `rustc --version`, `cargo --version`, Visual Studio Build Tools (MSVC) terpasang; `npm install` lalu `npx tauri build --no-bundle` berhasil di PC Arm. Jika Arm belum mau memasang Rust, putuskan memakai CI dan catat.
+2. Spike lokal: jalankan hasil build dan catat dari HUD: latensi hook→tampilan (rata-rata, maksimum) dan RAM total semua proses (app + `msedgewebview2`) setelah 5 menit idle.
+3. Aset: `src/assets/manifest.json` memuat 7 animasi dan jumlah berkas webp tiap folder sama dengan `frames` di manifest.
+
+**Cara cek**: langkah di atas; catat hasil di `docs/hasil-validasi.md` (buat berkasnya).
+
+**Sinyal STOP**: jika build lokal tidak mungkin dan CI juga gagal, atau RAM total > 300 MB, atau latensi maksimum > 50 ms secara konsisten, HENTIKAN implementasi, lapor ke Arm, jangan lanjut ke Tugas 1.
+
+---
+
 # PRD: Dinyo Cursor
 
 ## Overview
