@@ -2,7 +2,7 @@
 artifact: prd
 version: "1.0"
 created: 2026-12-28
-status: draft
+status: approved
 ---
 
 # PRD: Dinyo Cursor
@@ -34,10 +34,10 @@ Arm (pemakai pertama, penguji). Setelah lolos validasi, siapa saja di Windows 10
 | Klik kiri/kanan di aplikasi lain terbaca | Lulus | Lulus; klik tengah diabaikan |
 | Tidak mencuri fokus saat mengetik | Lulus (Notepad) | Lulus |
 | CPU rata-rata | Tidak diukur angka (dirasa ringan) | < 3% setelah 1 jam |
-| RAM total (semua proses app + WebView2) | 174 MB (pengukuran awal, belum 1 jam) | ≤ 150 MB; batas mundur 200 MB jika optimasi gagal (lihat Open Questions) |
+| RAM total (semua proses app + WebView2) | 174 MB (pengukuran awal, belum 1 jam) | Target ≤ 200 MB; batas keras 300 MB (keputusan Arm 2026-12-28). Optimasi dicoba dulu agar mendekati 150 MB |
 | Keluar lewat tray bersih | Lulus | Lulus, tidak ada proses tersisa |
 | Stabil 1 jam tanpa crash/kebocoran | Belum diuji | Lulus |
-| Layar kedua dan skala 100/150% | Belum diuji | Lulus (jika ada perangkat uji) |
+| Layar kedua dan skala 100/150% | Belum diuji | Layar kedua tidak bisa diuji (Arm hanya punya 1 monitor): rilis dengan label "belum diuji". Skala 125% diuji |
 
 ### Non-Goals
 - Menyembunyikan kursor asli Windows.
@@ -139,20 +139,20 @@ Hanya berkas pengaturan lokal (animasi, pointer, ukuran, autostart). Tidak ada t
 ## Dependencies & Risks
 
 ### Dependencies
-- Repo `4rmnd/dinyo-cursor` (kini **publik**; lihat Risiko).
+- Repo `4rmnd/dinyo-cursor` (kini publik; Arm akan mengubahnya ke privat).
 - Frame animasi dari sesi Dino: `manifest.json` + `frames/*.webp` (sudah ada di sandbox, belum di repo).
 
 ### Risks
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| RAM spike 174 MB > target 150 MB (WebView2 memakan sebagian besar) | Gagal metrik RAM | Hentikan render saat tidak berubah; kecilkan overlay ke area sekitar dino; ukur total semua proses; jika tetap > 150 MB, putuskan batas 200 MB (Open Question 1) |
+| RAM spike 174 MB (di bawah target 200 MB, tapi belum diukur 1 jam) (WebView2 memakan sebagian besar) | Gagal metrik RAM | Hentikan render saat tidak berubah; kecilkan overlay ke area sekitar dino; ukur total semua proses; jika tetap > 200 MB, masih diterima sampai batas keras 300 MB |
 | Hook mouse global dianggap mencurigakan oleh anti-cheat game atau antivirus | Game diblokir/ditandai | Catat di README; sediakan Jeda; hanya mouse, tanpa keyboard; kode terbuka |
 | SmartScreen memperingatkan `.exe` tanpa tanda tangan | Pengguna ragu | Jelaskan di README |
 | Overlay di monitor kedua / skala berbeda belum diuji | Posisi meleset | Uji sebelum rilis publik; jika tidak ada perangkat uji, tandai "belum diuji" di README |
 | Hook callback lambat membuat kursor tersendat | Kursor seluruh sistem lag | Callback hanya mengirim ke channel (sudah begitu di spike) |
 | Aset dino adalah karakter pribadi Arm | Dipakai ulang tanpa izin | Lisensi terpisah: kode MIT, aset khusus untuk app ini |
-| Repo sudah publik sebelum validasi selesai | Kode setengah jadi terlihat | Isi repo saat ini hanya kode spike dan ikon placeholder; jangan unggah aset mentah (klip Veo) sebelum Arm setuju |
+| Repo masih publik sampai Arm mengubahnya ke privat | Kode setengah jadi terlihat | Isi repo saat ini hanya kode spike dan ikon placeholder; jangan unggah aset mentah (klip Veo) sebelum Arm setuju |
 
 ## Timeline & Milestones
 
@@ -166,10 +166,13 @@ Hanya berkas pengaturan lokal (animasi, pointer, ukuran, autostart). Tidak ada t
 
 ## Open Questions
 
-1. **RAM:** apakah 174 MB sudah jumlah semua proses (app + `msedgewebview2`)? Jika optimasi tidak mencapai 150 MB, apakah batas 200 MB dapat diterima? (Pemilik: Arm)
-2. **Monitor:** apakah Arm punya lebih dari satu monitor untuk menguji M3? Jika tidak, fitur ini rilis dengan label "belum diuji".
-3. **Visibilitas repo:** biarkan publik sekarang, atau ubah ke privat sampai M4 lolos? (Pemilik: Arm)
-4. **Angka latensi** dari HUD spike tidak dilaporkan; ukur ulang di M4.
+Terjawab oleh Arm (2026-12-28):
+1. RAM: batas keras 300 MB, target 200 MB. Di bawah itu dianggap layak.
+2. Monitor kedua: tidak ada. Fitur monitor kedua tetap dikerjakan sebisanya dan diberi label "belum diuji" di README.
+3. Repo: harus **privat** sampai validasi selesai (M4). Status saat ini masih publik karena perubahan visibilitas tidak bisa dilakukan dari sesi ini; Arm yang mengubahnya di pengaturan GitHub.
+
+Masih terbuka:
+4. Angka latensi hook→tampilan belum dilaporkan; ukur ulang di M4.
 
 ## Appendix
 
@@ -182,3 +185,4 @@ Hanya berkas pengaturan lokal (animasi, pointer, ukuran, autostart). Tidak ada t
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 1.0 | 2026-12-28 | Draf awal setelah spike lulus 7 kriteria di Windows 11, 125% |
+| 1.1 | 2026-12-28 | Disetujui; batas RAM 200/300 MB, tanpa monitor kedua, repo harus privat |
