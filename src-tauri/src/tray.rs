@@ -14,7 +14,8 @@ const ANIM_LABELS: [(&str, &str); 7] = [
     ("click", "Gepeng (klik)"),
     ("volume", "Senang + DINYO! (klik)"),
 ];
-const POINTER_LABELS: [(&str, &str); 6] = [
+const POINTER_LABELS: [(&str, &str); 7] = [
+    ("none", "Tanpa pointer"),
     ("dot", "Titik hitam"),
     ("arrow", "Panah stiker"),
     ("fin", "Sirip dino"),
@@ -22,11 +23,12 @@ const POINTER_LABELS: [(&str, &str); 6] = [
     ("heart", "Hati"),
     ("star", "Bintang"),
 ];
+const OPACITY_LABELS: [(&str, &str); 3] = [("full", "Penuh"), ("medium", "Sedang (60%)"), ("low", "Tipis (35%)")];
 const SIZE_LABELS: [(&str, &str); 3] = [("small", "Kecil"), ("medium", "Sedang"), ("large", "Besar")];
 
 /// Item bercentang yang disimpan agar centangnya bisa diperbarui setelah klik.
 struct Checks {
-    // (kelompok, id, item); kelompok: "anim" | "ptr" | "size"
+    // (kelompok, id, item); kelompok: "anim" | "ptr" | "size" | "opa"
     radios: Vec<(&'static str, &'static str, CheckMenuItem<tauri::Wry>)>,
     paused: CheckMenuItem<tauri::Wry>,
     autostart: CheckMenuItem<tauri::Wry>,
@@ -63,6 +65,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     radio_group(app, "anim", &ANIM_LABELS, &s.animation, &mut radios)?;
     radio_group(app, "ptr", &POINTER_LABELS, &s.pointer, &mut radios)?;
     radio_group(app, "size", &SIZE_LABELS, &s.size, &mut radios)?;
+    radio_group(app, "opa", &OPACITY_LABELS, &s.opacity, &mut radios)?;
     let checks = Checks {
         radios,
         paused: CheckMenuItem::with_id(app, "paused", "Jeda", true, s.paused, None::<&str>)?,
@@ -76,6 +79,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             &submenu(app, "Animasi", "anim", &checks)?,
             &submenu(app, "Pointer", "ptr", &checks)?,
             &submenu(app, "Ukuran", "size", &checks)?,
+            &submenu(app, "Transparansi", "opa", &checks)?,
             &checks.paused,
             &checks.autostart,
             &quit,
@@ -102,6 +106,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
                 let on = match *group {
                     "anim" => *rid == s.animation,
                     "ptr" => *rid == s.pointer,
+                    "opa" => *rid == s.opacity,
                     _ => *rid == s.size,
                 };
                 let _ = item.set_checked(on);
@@ -120,6 +125,7 @@ fn apply(s: &mut Settings, id: &str) {
         Some(("anim", v)) => s.animation = v.into(),
         Some(("ptr", v)) => s.pointer = v.into(),
         Some(("size", v)) => s.size = v.into(),
+        Some(("opa", v)) => s.opacity = v.into(),
         _ if id == "paused" => s.paused = !s.paused,
         _ if id == "autostart" => s.autostart = !s.autostart,
         _ => {}
@@ -136,6 +142,8 @@ mod tests {
         apply(&mut s, "anim:sleep");
         apply(&mut s, "ptr:star");
         apply(&mut s, "size:large");
+        apply(&mut s, "opa:low");
+        assert_eq!(s.opacity, "low");
         apply(&mut s, "paused");
         apply(&mut s, "autostart");
         apply(&mut s, "tidak-dikenal");

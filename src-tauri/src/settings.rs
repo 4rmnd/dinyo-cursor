@@ -3,14 +3,16 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 pub const ANIMATIONS: [&str; 7] = ["idle", "walk", "sleep", "roll", "shake", "click", "volume"];
-pub const POINTERS: [&str; 6] = ["dot", "arrow", "fin", "crest", "heart", "star"];
+pub const POINTERS: [&str; 7] = ["none", "dot", "arrow", "fin", "crest", "heart", "star"];
 pub const SIZES: [&str; 3] = ["small", "medium", "large"];
+pub const OPACITIES: [&str; 3] = ["full", "medium", "low"];
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct Settings {
     pub animation: String,
     pub pointer: String,
     pub size: String,
+    pub opacity: String,
     pub paused: bool,
     pub autostart: bool,
 }
@@ -19,8 +21,9 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             animation: "idle".into(),
-            pointer: "dot".into(),
+            pointer: "none".into(), // kursor Windows asli sudah terlihat; pointer buatan bikin tampak dobel
             size: "medium".into(),
+            opacity: "full".into(),
             paused: false,
             autostart: false,
         }
@@ -45,6 +48,7 @@ impl Settings {
             animation: pick(&v, "animation", &ANIMATIONS, &d.animation),
             pointer: pick(&v, "pointer", &POINTERS, &d.pointer),
             size: pick(&v, "size", &SIZES, &d.size),
+            opacity: pick(&v, "opacity", &OPACITIES, &d.opacity),
             paused: v.get("paused").and_then(|x| x.as_bool()).unwrap_or(d.paused),
             autostart: v.get("autostart").and_then(|x| x.as_bool()).unwrap_or(d.autostart),
         }
@@ -93,7 +97,7 @@ mod tests {
     #[test]
     fn simpan_lalu_muat_sama() {
         let p = tmp("roundtrip.json");
-        let s = Settings { animation: "sleep".into(), pointer: "heart".into(), size: "small".into(), paused: true, autostart: true };
+        let s = Settings { animation: "sleep".into(), pointer: "heart".into(), size: "small".into(), opacity: "low".into(), paused: true, autostart: true };
         s.save(&p).unwrap();
         assert_eq!(Settings::load(&p), s);
     }

@@ -3,8 +3,9 @@ import { placeDino, createPlayer, tick, fire, frameOf } from './logic.js';
 import { drawFrame, drawShadow, drawZzz, drawPointer, drawBubble } from './draw.js';
 
 const SIZES = { small: 0.45, medium: 0.62, large: 0.85 };
+const OPACITY = { full: 1, medium: 0.6, low: 0.35 };
 // Nilai awal; diganti pengaturan tersimpan dari Rust (get_settings) dan event "settings".
-const cfg = { animation: 'idle', pointer: 'dot', size: 'medium', paused: false };
+const cfg = { animation: 'idle', pointer: 'none', size: 'medium', opacity: 'full', paused: false };
 
 const dpr = window.devicePixelRatio || 1;
 const canvas = document.getElementById('c');
@@ -89,10 +90,15 @@ function frame(now) {
   // Dino pindah sisi di tepi layar, tapi gambarnya TIDAK dicermin (keputusan Arm: mirror jelek).
   const footX = pos.x + def.pivx * sc;
   const footY = pos.y + def.pivy * sc;
+  // Transparansi hanya untuk dino (supaya teks di bawahnya tetap terbaca); balon dan pointer tetap jelas.
+  ctx.globalAlpha = OPACITY[cfg.opacity] ?? 1;
   drawShadow(ctx, footX, footY);
   drawFrame(ctx, img, pos.x, pos.y, sc, false);
   if (def.zzz) drawZzz(ctx, footX, footY, (now - t0) / 1000);
-  if (def.bubble && player.playing) drawBubble(ctx, footX + 28, footY - 140, k);
+  ctx.globalAlpha = 1;
+  // Posisi balon dirancang untuk skala 0.62; ikut diskalakan agar tetap dekat di ukuran lain.
+  const bs = SIZES[cfg.size] / 0.62;
+  if (def.bubble && player.playing) drawBubble(ctx, footX + 28 * bs, footY - 140 * bs, k);
   drawPointer(ctx, cfg.pointer, target.x, target.y);
 
   if (hud) {
